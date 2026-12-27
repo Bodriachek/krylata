@@ -19,20 +19,43 @@ if(!calm){requestAnimationFrame(beat);
   if(fine)$$('.hero')[0].addEventListener('pointermove',e=>{const r=wings.getBoundingClientRect();target=Math.max(-7,Math.min(9,(e.clientY-r.top-r.height*.6)/r.height*-9))});
 }
 
-/* Заставка: крила з логотипа долітають до свого місця на сторінці */
+/* Пір’їни, що розлітаються з точки */
+function puff(x,y,n,wide,size=14){for(let i=0;i<n;i++){const f=document.createElementNS('http://www.w3.org/2000/svg','svg');f.setAttribute('class','puff');f.innerHTML='<use href="#fe"/>';f.style.cssText=`left:${x}px;top:${y}px;width:${size}px;height:${size*3}px`;document.body.append(f);
+  const d=((i+.5)/n-.5)*2*wide+(Math.random()-.5)*wide*.3,up=wide*(.35+Math.random()*.6);
+  f.animate([{transform:'translate(-50%,-50%) rotate(0deg) scale(.3)',opacity:0,easing:'cubic-bezier(.1,.7,.3,1)'},{transform:`translate(${d*.8}px,${-up}px) rotate(${d}deg) scale(1)`,opacity:1,offset:.32,easing:'ease-in-out'},{transform:`translate(${d*1.25}px,${wide*.5}px) rotate(${-d*.7}deg) scale(.95)`,opacity:.9,offset:.7,easing:'ease-in'},{transform:`translate(${d}px,${wide*1.6+60}px) rotate(${d*.5}deg) scale(.9)`,opacity:0}],{duration:1500+wide*5+Math.random()*500}).onfinish=()=>f.remove()}}
+
+/* Заставка: пір’їна падає, крила малюються олівцем і змахують, сонце стає вікном для відео */
 const root=document.documentElement,intro=$('intro'),mission=$('mission');
 const start=()=>{if(!calm)mission.play().catch(()=>{})};
 if(root.classList.contains('intro')){
   try{sessionStorage.kryla=1}catch(e){}
+  const el=s=>intro.querySelector(s),run=[],soft='cubic-bezier(.45,0,.2,1)';
+  const an=(e,k,delay,duration,easing=soft)=>{const a=e.animate(k,{delay,duration,easing,fill:'both'});run.push(a);return a};
+  // контур проступає лінією, потім заливається
+  const sketch=(e,delay,duration)=>{an(e,[{opacity:0},{opacity:1}],delay,60);an(e,[{strokeDashoffset:1},{strokeDashoffset:0}],delay,duration);an(e,[{fillOpacity:0},{fillOpacity:1}],delay+duration*.72,450);an(e,[{strokeWidth:2.4},{strokeWidth:0}],delay+duration,400)};
+  const W=el('.wings').getBoundingClientRect(),cx=W.left+W.width/2,cy=W.top+W.height*.9,q=$('quill');
+  const at=(x,y,r)=>`translate(${cx-17+x}px,${cy-102+y}px) rotate(${r}deg)`,h=cy+40;
+  an(q,[{transform:at(-70,-h,-40)},{transform:at(80,-h*.66,38),offset:.32},{transform:at(-56,-h*.32,-30),offset:.64},{transform:at(0,0,0)}],0,1350,'ease-in-out');
+  an(q,[{opacity:1},{opacity:1,offset:.8},{opacity:0}],0,1750,'linear');
+  sketch(el('.wings'),1300,1150);
+  an(el('.sun'),[{transform:'scale(0)',opacity:1},{transform:'scale(1.06)',opacity:1,offset:.7},{transform:'scale(1)',opacity:1}],2150,900);
+  for(const [s,d] of [['.l',1],['.r',-1]])an(el('.wings '+s),[0,-26,14,-18,8,0].map(r=>({transform:`rotate(${r*d}deg)`,easing:'ease-in-out'})),2350,1500,'linear');
+  sketch(el('.k'),2300,1000);sketch(el('.h'),2700,1050);
+  const burst=setTimeout(()=>puff(cx,cy,innerWidth>700?12:8,Math.min(300,innerWidth*.42),20),2650);
   let gone=false;
-  const fly=()=>{if(gone)return;gone=true;
-    const w=intro.querySelector('.wings'),a=w.getBoundingClientRect(),b=wings.getBoundingClientRect(),box=intro.querySelector('svg').getBoundingClientRect(),u=3371/box.width,k=b.width/a.width;
+  const fly=()=>{if(gone)return;gone=true;clearTimeout(burst);run.forEach(a=>a.finish());
+    const film=$$('.film')[0],w=el('.wings'),a=w.getBoundingClientRect(),b=wings.getBoundingClientRect(),u=3371/el('.big').getBoundingClientRect().width,k=b.width/a.width;
+    const s=el('.sun').getBoundingClientRect(),f=film.getBoundingClientRect(),z=s.width/f.width,R=f.width/2;
     const dx=(b.left+b.width/2-a.left-a.width/2)*u,dy=(b.top+b.height/2-a.top-a.height/2)*u;
     intro.classList.add('fly');root.classList.add('show');
-    const an=w.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(${k})`}],{duration:1150,easing:'cubic-bezier(.6,0,.15,1)',fill:'forwards'});
-    const end=()=>{if(!intro.isConnected)return;root.classList.remove('intro','show');intro.remove();vel=1.6};
-    an.onfinish=end;setTimeout(end,1500);start()};
-  setTimeout(fly,2500);intro.onclick=fly;addEventListener('keydown',fly,{once:true});addEventListener('wheel',fly,{once:true,passive:true});
+    const t={duration:1250,easing:'cubic-bezier(.6,0,.15,1)',fill:'forwards'};
+    w.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(${k})`}],t);
+    el('.sun').animate([{opacity:1},{opacity:0}],{duration:200,delay:120,fill:'both'});
+    const all=[film.animate([{opacity:0},{opacity:1}],{duration:160,fill:'forwards'}),
+      film.animate([{transformOrigin:'0 0',transform:`translate(${s.left-f.left}px,${s.top-f.top}px) scale(${z})`,clipPath:`inset(0px 0px ${f.height-R}px 0px round ${R}px ${R}px 0px 0px)`},{transformOrigin:'0 0',transform:'translate(0px,0px) scale(1)',clipPath:`inset(0px 0px 0px 0px round ${R}px ${R}px 34px 34px)`}],t),
+      film.animate([{opacity:1},{opacity:1,offset:.35},{opacity:0}],{duration:1250,fill:'forwards',pseudoElement:'::after'})];
+    setTimeout(()=>{root.classList.remove('intro','show');intro.remove();all.forEach(x=>x.cancel());vel=1.8},1270);start()};
+  setTimeout(fly,4150);intro.onclick=fly;addEventListener('keydown',fly,{once:true});addEventListener('wheel',fly,{once:true,passive:true});
 }else{intro.remove();start()}
 
 /* Відео місії */
@@ -70,7 +93,7 @@ $$('.arrows button').forEach(b=>b.onclick=()=>reel.scrollBy({left:b.dataset.d*re
 /* Перегляд роботи або відео */
 const box=$('box'),view=$('view');let resume=false;let list=WORKS,at=0;
 function show(){const w=list[at];view.className='';view.innerHTML=w.video?`<video src="video/${w.id}.mp4" poster="img/v-${w.id}.webp" controls playsinline autoplay controlslist="nodownload"></video>`:`<img src="img/${w.id}.webp" width="${w.w}" height="${w.h}" alt="Портрет: ${w.t}">`;
-  $('ttl').textContent=cap(w);$('try').hidden=!!w.video;$('want').href=tg(`Вітаю! Сподобався ваш портрет «${w.t}». Хочу замовити схожий. Підкажіть, будь ласка, вартість і терміни.`)}
+  $('ttl').textContent=cap(w);$('try').hidden=!!w.video||w.wall===false;$('want').href=tg(`Вітаю! Сподобався ваш портрет «${w.t}». Хочу замовити схожий. Підкажіть, будь ласка, вартість і терміни.`)}
 function open(l,i){list=l;at=i;if(!box.open){resume=!mission.paused;mission.pause()}show();if(!box.open)box.showModal();document.body.style.overflow='hidden'}
 const step=d=>{at=(at+d+list.length)%list.length;show()};
 $$('[data-n]',box).forEach(b=>b.onclick=()=>step(+b.dataset.n));
@@ -82,35 +105,46 @@ view.addEventListener('click',e=>{if(e.target===view)return box.close();if(e.tar
 view.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&view.classList.contains('zoom'))pan(e)});
 
 /* Примірка: одна одиниця малюнка дорівнює 1 см */
-const SIZES={'А5':[14.8,21],'А4':[21,29.7],'А3':[29.7,42],'А2':[42,59.4],'А1':[59.4,84.1],'А0':[84.1,118.9]},WALLS={'Пудрова':'#eadcdb','Біла':'#f3f1ef','Шавлієва':'#d5d9d0','Графітова':'#77727a'},CX=170,CY=108;
+const SIZES={'А5':[14.8,21],'А4':[21,29.7],'А3':[29.7,42],'А2':[42,59.4],'А1':[59.4,84.1],'А0':[84.1,118.9]},WALLS={'Пудрова':['#dcbdb8','pudrova'],'Біла':['#eeebe7','bila'],'Шавлієва':['#b9c1b1','shavliya'],'Графітова':['#5b585c','hrafit']},CX=170,CY=108;
 let now=null,raf=0,url='',pick='';
 const radios=(name,keys,on,body)=>keys.map((k,i)=>`<label><input type="radio" id="${name}${i}" name="${name}" value="${k}"${k===on?' checked':''}>${body(k)}</label>`).join('');
 $('sizes').innerHTML=radios('s',Object.keys(SIZES),'А2',k=>`<span>${k}</span>`);
-$('walls').innerHTML=radios('w',Object.keys(WALLS),'Пудрова',k=>`<span style="--c:${WALLS[k]}" title="${k}" role="img" aria-label="${k}"></span>`);
+$('walls').innerHTML=radios('w',Object.keys(WALLS),'Пудрова',k=>`<span style="--c:${WALLS[k][0]}" title="${k}" role="img" aria-label="${k}"></span>`);
 const val=n=>document.querySelector(`input[name=${n}]:checked`).value,photo=$('photo');
 const set=(id,x,y,w,h)=>{for(const[k,v]of Object.entries({x,y,width:w,height:h}))$(id).setAttribute(k,v)};
-const draw=(w,h)=>{const x=CX-w/2,y=CY-h/2;set('sh',x+1.2,y+2,w,h);set('frame',x,y,w,h);set('ph',x,y,w,h)};
+// iw, ih: розмір фото; px, py: яку частину видно, коли пропорції рамки й фото різні
+let iw=840,ih=1188,px=.5,py=.3;
+const draw=(w,h)=>{const x=CX-w/2,y=CY-h/2;set('shA',x+3.4,y+4.6,w,h);set('shB',x+.7,y+1,w,h);set('side',x,y,w+.45,h+.45);set('ph',x,y,w,h);
+  const s=Math.max(w/iw,h/ih);set('photo',(w-iw*s)*px,(h-ih*s)*py,iw*s,ih*s)};
+// Стіна міняє колір плавно: нова кімната проявляється поверх попередньої
+let wallNow='',top=0;
+function paint(k){if(k===wallNow)return;const first=!wallNow;wallNow=k;const src=`img/room-${k}.webp`,im=new Image();im.onload=()=>{if(wallNow!==k)return;top^=1;const a=$('r'+top),b=$('r'+(top^1));a.setAttribute('href',src);a.parentNode.insertBefore(b,a);if(!calm&&!first)a.animate([{opacity:0},{opacity:1}],{duration:700,easing:'ease'})};im.src=src}
+// Посунути фото в рамці
+const ph=$('ph');let grab=null;
+ph.addEventListener('pointerdown',e=>{e.preventDefault();grab=[e.clientX,e.clientY,px,py];ph.setPointerCapture(e.pointerId)});
+ph.addEventListener('pointermove',e=>{if(!grab||!now)return;const u=scene.getScreenCTM().a,[w,h]=now,s=Math.max(w/iw,h/ih),lim=n=>Math.max(0,Math.min(1,n)),ex=(iw*s-w)*u,ey=(ih*s-h)*u;
+  if(ex>1)px=lim(grab[2]-(e.clientX-grab[0])/ex);if(ey>1)py=lim(grab[3]-(e.clientY-grab[1])/ey);draw(...now)});
+for(const n of ['pointerup','pointercancel'])ph.addEventListener(n,()=>grab=null);
+const scene=$('scene'),pane=()=>{const r=$('room').getBoundingClientRect();scene.setAttribute('preserveAspectRatio',r.width/r.height<262/300?'xMidYMid slice':'xMidYMid meet')};
+pane();addEventListener('resize',pane);
 function fit(){
   const s=val('s'),v=val('o')==='v',[a,b]=SIZES[s],to=v?[a,b]:[b,a],dim=to.map(n=>String(n).replace('.',',')).join(' × ')+' см';
   $('cap').textContent=`${s}, ${dim}`;
   $('order').href=tg(`Вітаю! Хочу замовити портрет ${s}, ${v?'вертикальний':'горизонтальний'} (${dim}). Підкажіть, будь ласка, вартість і терміни.`);
-  $('room').style.setProperty('--wall',WALLS[val('w')]);
-  const src=url||`img/${pick||(v?'mriya':'vyshyvanka')}.webp`;if(photo.getAttribute('href')!==src)photo.setAttribute('href',src);
-  photo.setAttribute('preserveAspectRatio',v?'xMidYMid slice':'xMidYMin slice');
+  paint(WALLS[val('w')][1]);photo.classList.toggle('coal',!!url);
+  const src=url||`img/${pick||(v?'mriya':'vyshyvanka')}.webp`;if(photo.getAttribute('href')!==src){photo.setAttribute('href',src);px=.5;py=.3;const im=new Image();im.onload=()=>{if(photo.getAttribute('href')!==src)return;iw=im.naturalWidth;ih=im.naturalHeight;draw(...now)};im.src=src}
   cancelAnimationFrame(raf);const from=now||to;
   if(calm||!now){now=to;draw(...to);return}
   const t0=performance.now(),go=t=>{const p=Math.max(0,Math.min(1,(t-t0)/800)),e=1-(1-p)**4;now=from.map((n,i)=>n+(to[i]-n)*e);draw(...now);if(p<1)raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go);
 }
 $('panel').addEventListener('change',e=>{if(e.target.type==='radio')fit()});
-$('man').onclick=()=>{const on=$('man').getAttribute('aria-pressed')!=='true';$('man').setAttribute('aria-pressed',on);$('person').style.opacity=on?.82:0};
 const free=()=>{if(url)URL.revokeObjectURL(url);url=''};
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
-  im.onload=()=>{free();url=u;$(im.width>im.height?'oh':'ov').checked=true;$('msg').textContent='Ваше фото лишається в браузері й нікуди не надсилається.';fit()};
+  im.onload=()=>{free();url=u;$(im.width>im.height?'oh':'ov').checked=true;$('msg').textContent='Фото стало чорно-білим, як вугільний портрет. Його можна посунути в рамці. Фото лишається у вашому браузері.';fit()};
   im.onerror=()=>{URL.revokeObjectURL(u);$('msg').textContent='Це фото не відкрилося. Спробуйте JPG або PNG.'};im.src=u};
-$('try').onclick=()=>{const w=list[at];free();$('file').value='';pick=w.id;$(w.w>w.h?'oh':'ov').checked=true;if(w.size)$$('input[name=s]').forEach(i=>i.checked=i.value===w.size);fit();box.close();$('prymirka').scrollIntoView({behavior:calm?'auto':'smooth'})};
+$('try').onclick=()=>{const w=list[at];free();$('file').value='';pick=w.art||w.id;$(w.w>w.h?'oh':'ov').checked=true;if(SIZES[w.size])$$('input[name=s]').forEach(i=>i.checked=i.value===w.size);fit();box.close();$('prymirka').scrollIntoView({behavior:calm?'auto':'smooth'})};
 fit();
 
 /* Пір’їни від кліку */
-if(!calm&&fine)addEventListener('click',e=>{if(!e.clientX||box.open)return;for(let i=0;i<3;i++){const f=document.createElementNS('http://www.w3.org/2000/svg','svg');f.setAttribute('class','puff');f.innerHTML='<use href="#fe"/>';f.style.left=e.clientX+'px';f.style.top=e.clientY+'px';document.body.append(f);const x=(i-1)*46+Math.random()*24-12;
-  f.animate([{transform:'translate(-50%,-50%) rotate(0) scale(.3)',opacity:0},{transform:`translate(${x}px,-34px) rotate(${x}deg) scale(1)`,opacity:1,offset:.3},{transform:`translate(${x*1.7}px,110px) rotate(${-x*1.4}deg) scale(.9)`,opacity:0}],{duration:1500+i*180,easing:'ease-out'}).onfinish=()=>f.remove()}});
+if(!calm&&fine)addEventListener('click',e=>{if(e.clientX&&!box.open&&!root.classList.contains('intro'))puff(e.clientX,e.clientY,3,46)});
 }
