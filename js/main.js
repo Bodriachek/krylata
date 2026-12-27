@@ -30,7 +30,7 @@ if(root.classList.contains('intro')){
     const dx=(b.left+b.width/2-a.left-a.width/2)*u,dy=(b.top+b.height/2-a.top-a.height/2)*u;
     intro.classList.add('fly');root.classList.add('show');
     const an=w.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(${k})`}],{duration:1150,easing:'cubic-bezier(.6,0,.15,1)',fill:'forwards'});
-    const end=()=>{root.classList.remove('intro','show');intro.remove();vel=1.6};
+    const end=()=>{if(!intro.isConnected)return;root.classList.remove('intro','show');intro.remove();vel=1.6};
     an.onfinish=end;setTimeout(end,1500);start()};
   setTimeout(fly,2500);intro.onclick=fly;addEventListener('keydown',fly,{once:true});addEventListener('wheel',fly,{once:true,passive:true});
 }else{intro.remove();start()}
