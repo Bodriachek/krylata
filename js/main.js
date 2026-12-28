@@ -1,150 +1,134 @@
-{
-const $=id=>document.getElementById(id),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
-const tg=t=>`https://t.me/${TG}?text=${encodeURIComponent(t)}`;
-$$('[data-tg]').forEach(a=>a.href=tg('Вітаю! Хочу замовити портрет. Підкажіть, будь ласка, вартість і терміни.'));
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const root = document.documentElement; root.classList.add('js');
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const tg = t => `https://t.me/${TG}?text=${encodeURIComponent(t)}`;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const step = (p, a, b) => { const t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t); };
 
-/* Крила: пружина тягнеться до цілі, а на ціль впливають дихання, курсор і прокрутка */
-const gl=$('gl'),gr=$('gr'),wings=$('wings');
-let target=0,ang=0,vel=0,seen=true,lastY=scrollY,lift=0;
-const pose=a=>{const s=1+a*.004;gl.setAttribute('transform',`translate(492 262) rotate(${a}) scale(1 ${s}) translate(-492 -262)`);gr.setAttribute('transform',`translate(508 262) rotate(${-a}) scale(1 ${s}) translate(-508 -262)`)};
-new IntersectionObserver(e=>{const was=seen;seen=e[0].isIntersecting;if(seen&&!was&&!calm)requestAnimationFrame(beat)}).observe(wings);
-function beat(t){
-  if(!seen)return;
-  const dy=scrollY-lastY;lastY=scrollY;lift+=(Math.max(-14,Math.min(14,dy*.6))-lift)*.12;
-  const goal=Math.sin(t/1500)*2.6+target+lift;
-  vel=(vel+(goal-ang)*.035)*.86;ang+=vel;pose(ang);requestAnimationFrame(beat);
+/* Двері: гортання збільшує шпарину, доки не опинишся всередині */
+const door = $('.door'), din = $('.door-in'), top = $('#top');
+let tick = 0;
+function scene() {
+  tick = 0;
+  const run = door.offsetHeight - innerHeight, p = clamp(scrollY / run), q = calm.matches ? (p > .3 ? 1 : 0) : p;
+  const s = din.style, z = Math.pow(13, step(q, 0, .74));
+  s.setProperty('--z', calm.matches ? 1 : z.toFixed(3));
+  s.setProperty('--ps', (.52 + .48 * step(q, .05, .8)).toFixed(3));
+  s.setProperty('--po', (1 - step(q, .5, .72)).toFixed(3));
+  s.setProperty('--to', (1 - step(q, .02, .22)).toFixed(3));
+  const n = step(q, .68, .88); s.setProperty('--no', n.toFixed(3));
+  s.setProperty('--nv', n > .02 ? 'visible' : 'hidden'); s.setProperty('--kv', q > .5 ? 'hidden' : 'visible');
+  top.classList.toggle('on', p > .66);
 }
-if(!calm){requestAnimationFrame(beat);
-  if(fine)$$('.hero')[0].addEventListener('pointermove',e=>{const r=wings.getBoundingClientRect();target=Math.max(-7,Math.min(9,(e.clientY-r.top-r.height*.6)/r.height*-9))});
+const ask = () => { tick ||= requestAnimationFrame(scene); };
+addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); calm.addEventListener('change', ask); scene();
+$('#key').onclick = () => scrollTo({ top: (door.offsetHeight - innerHeight) * .95, behavior: calm.matches ? 'auto' : 'smooth' });
+
+/* Поява під час гортання */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+$$('.rv').forEach(e => io.observe(e));
+
+/* Матове скло */
+const glass = $('#glass'), gi = $('input', glass);
+gi.oninput = () => glass.style.setProperty('--g', gi.value + '%');
+
+/* Підписи й перегляд зблизька */
+$$('[data-cap]').forEach(c => c.textContent = WORKS[c.dataset.cap] || '');
+const box = $('#box'), bi = $('img', box), bc = $('figcaption', box), pics = $$('[data-w]'); let at = 0;
+const show = i => { at = (i + pics.length) % pics.length; const b = pics[at], id = b.dataset.w; bi.src = `img/${id}.webp`; bi.alt = $('img', b).alt; bc.textContent = WORKS[id]; };
+pics.forEach((b, i) => { b.setAttribute('aria-label', 'Роздивитися: ' + WORKS[b.dataset.w]); b.onclick = () => { show(i); box.showModal(); }; });
+$('.x', box).onclick = () => box.close(); $('.pv', box).onclick = () => show(at - 1); $('.nx', box).onclick = () => show(at + 1);
+box.onclick = e => { if (e.target === box || e.target.tagName === 'FIGURE') box.close(); };
+box.onkeydown = e => { if (e.key === 'ArrowLeft') show(at - 1); if (e.key === 'ArrowRight') show(at + 1); };
+
+/* Аркуш / у домі */
+const turn = $('#turn'), tb = $$('.seg button', turn);
+tb.forEach((b, i) => b.onclick = () => { turn.classList.toggle('home', !!i); tb.forEach((x, k) => x.setAttribute('aria-pressed', k === i)); $('.pic', turn).tabIndex = i ? -1 : 0; $('.room', turn).tabIndex = i ? 0 : -1; });
+
+/* Музика: сім історій на орбіті, вузли наповнюються, як місяць */
+const sv = $('#s-v'), moons = $('#moons'), sp = $('#s-play'); let cur = 0, ac, an, fq;
+STORIES.forEach((s, i) => {
+  const a = (i / STORIES.length) * 2 * Math.PI - Math.PI / 2, x = Math.cos(a), y = Math.sin(a), b = document.createElement('button');
+  b.style.setProperty('--x', x.toFixed(4)); b.style.setProperty('--y', y.toFixed(4));
+  b.className = Math.abs(x) < .2 ? (y < 0 ? 'o-t' : 'o-b') : x > 0 ? 'o-r' : 'o-l';
+  b.innerHTML = '<i></i><b></b>'; $('b', b).textContent = s.t; b.setAttribute('aria-label', 'Історія: ' + s.t);
+  b.onclick = () => { pick(i); play(); }; moons.append(b);
+});
+const mb = $$('button', moons);
+function pick(i) {
+  cur = (i + STORIES.length) % STORIES.length; const s = STORIES[cur];
+  sv.poster = `img/v-${s.id}.webp`; sv.src = `video/${s.id}.mp4`; sv.setAttribute('aria-label', 'Відеоісторія портрета: ' + s.t);
+  $('#s-n').textContent = cur + 1; $('#s-t').textContent = s.t;
+  mb.forEach((b, k) => { b.setAttribute('aria-current', k === cur); b.firstChild.style.setProperty('--f', '0%'); });
 }
-
-/* Пір’їни, що розлітаються з точки */
-function puff(x,y,n,wide,size=14){for(let i=0;i<n;i++){const f=document.createElementNS('http://www.w3.org/2000/svg','svg');f.setAttribute('class','puff');f.innerHTML='<use href="#fe"/>';f.style.cssText=`left:${x}px;top:${y}px;width:${size}px;height:${size*3}px`;document.body.append(f);
-  const d=((i+.5)/n-.5)*2*wide+(Math.random()-.5)*wide*.3,up=wide*(.35+Math.random()*.6);
-  f.animate([{transform:'translate(-50%,-50%) rotate(0deg) scale(.3)',opacity:0,easing:'cubic-bezier(.1,.7,.3,1)'},{transform:`translate(${d*.8}px,${-up}px) rotate(${d}deg) scale(1)`,opacity:1,offset:.32,easing:'ease-in-out'},{transform:`translate(${d*1.25}px,${wide*.5}px) rotate(${-d*.7}deg) scale(.95)`,opacity:.9,offset:.7,easing:'ease-in'},{transform:`translate(${d}px,${wide*1.6+60}px) rotate(${d*.5}deg) scale(.9)`,opacity:0}],{duration:1500+wide*5+Math.random()*500}).onfinish=()=>f.remove()}}
-
-/* Заставка: пір’їна падає, крила малюються олівцем і змахують, сонце стає вікном для відео */
-const root=document.documentElement,intro=$('intro'),mission=$('mission');
-const start=()=>{if(!calm)mission.play().catch(()=>{})};
-if(root.classList.contains('intro')){
-  try{sessionStorage.kryla=1}catch(e){}
-  const el=s=>intro.querySelector(s),run=[],soft='cubic-bezier(.45,0,.2,1)';
-  const an=(e,k,delay,duration,easing=soft)=>{const a=e.animate(k,{delay,duration,easing,fill:'both'});run.push(a);return a};
-  // контур проступає лінією, потім заливається
-  const sketch=(e,delay,duration)=>{an(e,[{opacity:0},{opacity:1}],delay,60);an(e,[{strokeDashoffset:1},{strokeDashoffset:0}],delay,duration);an(e,[{fillOpacity:0},{fillOpacity:1}],delay+duration*.72,450);an(e,[{strokeWidth:2.4},{strokeWidth:0}],delay+duration,400)};
-  const W=el('.wings').getBoundingClientRect(),cx=W.left+W.width/2,cy=W.top+W.height*.9,q=$('quill');
-  const at=(x,y,r)=>`translate(${cx-17+x}px,${cy-102+y}px) rotate(${r}deg)`,h=cy+40;
-  an(q,[{transform:at(-70,-h,-40)},{transform:at(80,-h*.66,38),offset:.32},{transform:at(-56,-h*.32,-30),offset:.64},{transform:at(0,0,0)}],0,1350,'ease-in-out');
-  an(q,[{opacity:1},{opacity:1,offset:.8},{opacity:0}],0,1750,'linear');
-  sketch(el('.wings'),1300,1150);
-  an(el('.sun'),[{transform:'scale(0)',opacity:1},{transform:'scale(1.06)',opacity:1,offset:.7},{transform:'scale(1)',opacity:1}],2150,900);
-  for(const [s,d] of [['.l',1],['.r',-1]])an(el('.wings '+s),[0,-26,14,-18,8,0].map(r=>({transform:`rotate(${r*d}deg)`,easing:'ease-in-out'})),2350,1500,'linear');
-  sketch(el('.k'),2300,1000);sketch(el('.h'),2700,1050);
-  const burst=setTimeout(()=>puff(cx,cy,innerWidth>700?12:8,Math.min(300,innerWidth*.42),20),2650);
-  let gone=false;
-  const fly=()=>{if(gone)return;gone=true;clearTimeout(burst);run.forEach(a=>a.finish());
-    const film=$$('.film')[0],w=el('.wings'),a=w.getBoundingClientRect(),b=wings.getBoundingClientRect(),u=3371/el('.big').getBoundingClientRect().width,k=b.width/a.width;
-    const s=el('.sun').getBoundingClientRect(),f=film.getBoundingClientRect(),z=s.width/f.width,R=f.width/2;
-    const dx=(b.left+b.width/2-a.left-a.width/2)*u,dy=(b.top+b.height/2-a.top-a.height/2)*u;
-    intro.classList.add('fly');root.classList.add('show');
-    const t={duration:1250,easing:'cubic-bezier(.6,0,.15,1)',fill:'forwards'};
-    w.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(${k})`}],t);
-    el('.sun').animate([{opacity:1},{opacity:0}],{duration:200,delay:120,fill:'both'});
-    const all=[film.animate([{opacity:0},{opacity:1}],{duration:160,fill:'forwards'}),
-      film.animate([{transformOrigin:'0 0',transform:`translate(${s.left-f.left}px,${s.top-f.top}px) scale(${z})`,clipPath:`inset(0px 0px ${f.height-R}px 0px round ${R}px ${R}px 0px 0px)`},{transformOrigin:'0 0',transform:'translate(0px,0px) scale(1)',clipPath:`inset(0px 0px 0px 0px round ${R}px ${R}px 34px 34px)`}],t),
-      film.animate([{opacity:1},{opacity:1,offset:.35},{opacity:0}],{duration:1250,fill:'forwards',pseudoElement:'::after'})];
-    setTimeout(()=>{root.classList.remove('intro','show');intro.remove();all.forEach(x=>x.cancel());vel=1.8},1270);start()};
-  setTimeout(fly,4150);intro.onclick=fly;addEventListener('keydown',fly,{once:true});addEventListener('wheel',fly,{once:true,passive:true});
-}else{intro.remove();start()}
-
-/* Відео місії */
-const play=$('play'),sound=$('sound'),sub=$('sub');
-const sync=()=>{play.className=mission.paused?'':'on';play.setAttribute('aria-label',mission.paused?'Відтворити':'Пауза')};
-mission.onplay=mission.onpause=sync;sync();
-play.onclick=()=>mission.paused?mission.play().catch(()=>{}):mission.pause();
-sound.onclick=()=>{mission.muted=!mission.muted;sound.textContent=mission.muted?'Увімкнути звук':'Вимкнути звук';if(!mission.muted){mission.currentTime=0;mission.play().catch(()=>{})}};
-mission.ontimeupdate=()=>{const c=CUES.filter(c=>c[0]<=mission.currentTime+.05).pop();const s=c?c[1]:'';if(sub.textContent!==s)sub.textContent=s};
-new IntersectionObserver(e=>{if(!e[0].isIntersecting&&!mission.muted)sound.click()}).observe(mission);
-
-/* Цитата проявляється словами, як малюнок */
-const q=$('quote');
-if(!calm){
-  q.innerHTML=q.textContent.split(' ').map(w=>`<span>${w}</span>`).join(' ');const ws=$$('span',q);
-  const ink=()=>{const r=q.getBoundingClientRect(),p=(innerHeight*.88-r.top)/(innerHeight*.5+r.height*.4);ws.forEach((w,i)=>w.style.opacity=Math.max(.28,Math.min(1,(p*ws.length-i)/3)))};
-  addEventListener('scroll',ink,{passive:true});ink();
-  document.querySelector('.fall').innerHTML=[6,24,47,68,88].map((x,i)=>`<svg style="left:${x}%;--d:${13+i*2.3}s;--w:${-i*4.1}s;--s:${22+i%3*9}px"><use href="#fe"/></svg>`).join('');
+function audio() {
+  if (ac) { ac.resume(); return; }
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); an = ac.createAnalyser(); an.fftSize = 128; an.smoothingTimeConstant = .86; fq = new Uint8Array(an.frequencyBinCount); ac.createMediaElementSource(sv).connect(an); an.connect(ac.destination); ac.resume(); } catch (e) { an = null; }
 }
-
-/* Галерея: колонки рівняються за висотою */
-const grid=$('grid');let colsN=0;
-const cap=w=>[w.t,w.size,w.tech,w.price].filter(Boolean).join(', ');
-const cards=WORKS.map((w,i)=>{const b=document.createElement('button');b.className='card';b.innerHTML=`<svg class="cw" viewBox="0 0 1000 297" aria-hidden="true"><g class="l"><use href="#wL" width="1000" height="297"/></g><g class="r"><use href="#wR" width="1000" height="297"/></g></svg><img src="img/${w.id}-s.webp" width="${w.w}" height="${w.h}" loading="lazy" alt="Портрет: ${w.t}"><span>${cap(w)}</span>`;b.onclick=()=>open(WORKS,i);return b});
-function lay(){const n=innerWidth>1100?4:innerWidth>700?3:2;if(n===colsN)return;colsN=n;const c=Array.from({length:n},()=>({e:document.createElement('div'),h:0}));cards.forEach((b,i)=>{const m=c.reduce((a,x)=>x.h<a.h-.01?x:a);m.e.append(b);m.h+=WORKS[i].h/WORKS[i].w+.2});grid.replaceChildren(...c.map(x=>x.e))}
-lay();addEventListener('resize',lay);
-if(!calm){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('wait');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
-  $$('.card,ol li,.fin,h2').forEach(e=>{if(e.getBoundingClientRect().top>innerHeight){e.classList.add('wait');io.observe(e)}})}
-
-/* Процес */
-const reel=$('reel'),VS=VIDEOS.map(([id,t])=>({id,t,video:true}));
-reel.append(...VS.map((v,i)=>{const b=document.createElement('button');b.innerHTML=`<img src="img/v-${v.id}.webp" width="360" height="640" loading="lazy" alt=""><i class="tri" aria-hidden="true"></i><span>${v.t}</span>`;b.setAttribute('aria-label','Дивитися відео: '+v.t);b.onclick=()=>open(VS,i);return b}));
-$$('.arrows button').forEach(b=>b.onclick=()=>reel.scrollBy({left:b.dataset.d*reel.clientWidth*.7,behavior:calm?'auto':'smooth'}));
-
-/* Перегляд роботи або відео */
-const box=$('box'),view=$('view');let resume=false;let list=WORKS,at=0;
-function show(){const w=list[at];view.className='';view.innerHTML=w.video?`<video src="video/${w.id}.mp4" poster="img/v-${w.id}.webp" controls playsinline autoplay controlslist="nodownload"></video>`:`<img src="img/${w.id}.webp" width="${w.w}" height="${w.h}" alt="Портрет: ${w.t}">`;
-  $('ttl').textContent=cap(w);$('try').hidden=!!w.video||w.wall===false;$('want').href=tg(`Вітаю! Сподобався ваш портрет «${w.t}». Хочу замовити схожий. Підкажіть, будь ласка, вартість і терміни.`)}
-function open(l,i){list=l;at=i;if(!box.open){resume=!mission.paused;mission.pause()}show();if(!box.open)box.showModal();document.body.style.overflow='hidden'}
-const step=d=>{at=(at+d+list.length)%list.length;show()};
-$$('[data-n]',box).forEach(b=>b.onclick=()=>step(+b.dataset.n));
-box.querySelector('.x').onclick=()=>box.close();
-box.addEventListener('close',()=>{view.innerHTML='';document.body.style.overflow='';if(resume)mission.play().catch(()=>{})});
-box.addEventListener('keydown',e=>{if(e.target.tagName==='VIDEO')return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
-const pan=e=>{const r=view.getBoundingClientRect();view.scrollLeft=(e.clientX-r.left)/r.width*(view.scrollWidth-r.width);view.scrollTop=(e.clientY-r.top)/r.height*(view.scrollHeight-r.height)};
-view.addEventListener('click',e=>{if(e.target===view)return box.close();if(e.target.tagName!=='IMG')return;view.style.setProperty('--z',Math.max(innerWidth*1.2,list[at].w*1.25)/(fine?1.35:1)+'px');view.classList.toggle('zoom');pan(e)});
-view.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&view.classList.contains('zoom'))pan(e)});
-
-/* Примірка: одна одиниця малюнка дорівнює 1 см */
-const SIZES={'А5':[14.8,21],'А4':[21,29.7],'А3':[29.7,42],'А2':[42,59.4],'А1':[59.4,84.1],'А0':[84.1,118.9]},WALLS={'Пудрова':['#dcbdb8','pudrova'],'Біла':['#eeebe7','bila'],'Шавлієва':['#b9c1b1','shavliya'],'Графітова':['#5b585c','hrafit']},CX=170,CY=108;
-let now=null,raf=0,url='',pick='';
-const radios=(name,keys,on,body)=>keys.map((k,i)=>`<label><input type="radio" id="${name}${i}" name="${name}" value="${k}"${k===on?' checked':''}>${body(k)}</label>`).join('');
-$('sizes').innerHTML=radios('s',Object.keys(SIZES),'А2',k=>`<span>${k}</span>`);
-$('walls').innerHTML=radios('w',Object.keys(WALLS),'Пудрова',k=>`<span style="--c:${WALLS[k][0]}" title="${k}" role="img" aria-label="${k}"></span>`);
-const val=n=>document.querySelector(`input[name=${n}]:checked`).value,photo=$('photo');
-const set=(id,x,y,w,h)=>{for(const[k,v]of Object.entries({x,y,width:w,height:h}))$(id).setAttribute(k,v)};
-// iw, ih: розмір фото; px, py: яку частину видно, коли пропорції рамки й фото різні
-let iw=840,ih=1188,px=.5,py=.3;
-const draw=(w,h)=>{const x=CX-w/2,y=CY-h/2;set('shA',x+3.4,y+4.6,w,h);set('shB',x+.7,y+1,w,h);set('side',x,y,w+.45,h+.45);set('ph',x,y,w,h);
-  const s=Math.max(w/iw,h/ih);set('photo',(w-iw*s)*px,(h-ih*s)*py,iw*s,ih*s)};
-// Стіна міняє колір плавно: нова кімната проявляється поверх попередньої
-let wallNow='',top=0;
-function paint(k){if(k===wallNow)return;const first=!wallNow;wallNow=k;const src=`img/room-${k}.webp`,im=new Image();im.onload=()=>{if(wallNow!==k)return;top^=1;const a=$('r'+top),b=$('r'+(top^1));a.setAttribute('href',src);a.parentNode.insertBefore(b,a);if(!calm&&!first)a.animate([{opacity:0},{opacity:1}],{duration:700,easing:'ease'})};im.src=src}
-// Посунути фото в рамці
-const ph=$('ph');let grab=null;
-ph.addEventListener('pointerdown',e=>{e.preventDefault();grab=[e.clientX,e.clientY,px,py];ph.setPointerCapture(e.pointerId)});
-ph.addEventListener('pointermove',e=>{if(!grab||!now)return;const u=scene.getScreenCTM().a,[w,h]=now,s=Math.max(w/iw,h/ih),lim=n=>Math.max(0,Math.min(1,n)),ex=(iw*s-w)*u,ey=(ih*s-h)*u;
-  if(ex>1)px=lim(grab[2]-(e.clientX-grab[0])/ex);if(ey>1)py=lim(grab[3]-(e.clientY-grab[1])/ey);draw(...now)});
-for(const n of ['pointerup','pointercancel'])ph.addEventListener(n,()=>grab=null);
-const scene=$('scene'),pane=()=>{const r=$('room').getBoundingClientRect();scene.setAttribute('preserveAspectRatio',r.width/r.height<262/300?'xMidYMid slice':'xMidYMid meet')};
-pane();addEventListener('resize',pane);
-function fit(){
-  const s=val('s'),v=val('o')==='v',[a,b]=SIZES[s],to=v?[a,b]:[b,a],dim=to.map(n=>String(n).replace('.',',')).join(' × ')+' см';
-  $('cap').textContent=`${s}, ${dim}`;
-  $('order').href=tg(`Вітаю! Хочу замовити портрет ${s}, ${v?'вертикальний':'горизонтальний'} (${dim}). Підкажіть, будь ласка, вартість і терміни.`);
-  paint(WALLS[val('w')][1]);photo.classList.toggle('coal',!!url);
-  const src=url||`img/${pick||(v?'mriya':'vyshyvanka')}.webp`;if(photo.getAttribute('href')!==src){photo.setAttribute('href',src);px=.5;py=.3;const im=new Image();im.onload=()=>{if(photo.getAttribute('href')!==src)return;iw=im.naturalWidth;ih=im.naturalHeight;draw(...now)};im.src=src}
-  cancelAnimationFrame(raf);const from=now||to;
-  if(calm||!now){now=to;draw(...to);return}
-  const t0=performance.now(),go=t=>{const p=Math.max(0,Math.min(1,(t-t0)/800)),e=1-(1-p)**4;now=from.map((n,i)=>n+(to[i]-n)*e);draw(...now);if(p<1)raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go);
+function play() { audio(); sv.play().catch(() => {}); }
+const label = () => sp.textContent = sv.paused ? (sv.currentTime ? 'Продовжити' : 'Увімкнути зі звуком') : 'Зупинити';
+sp.onclick = sv.onclick = () => sv.paused ? play() : sv.pause();
+$('#s-prev').onclick = () => { const p = !sv.paused; pick(cur - 1); p ? play() : label(); };
+$('#s-next').onclick = () => { const p = !sv.paused; pick(cur + 1); p ? play() : label(); };
+sv.onplay = () => { label(); rings(); }; sv.onpause = label;
+sv.ontimeupdate = () => mb[cur].firstChild.style.setProperty('--f', (sv.currentTime / (sv.duration || 1) * 100).toFixed(1) + '%');
+sv.onended = () => { pick(cur + 1); play(); };
+const rc = $('#rings'), rx = rc.getContext('2d'); let ra = 0;
+function rings() {
+  cancelAnimationFrame(ra);
+  const w = rc.width = rc.clientWidth * Math.min(devicePixelRatio, 2); rc.height = w;
+  const lv = [0, 0, 0];
+  const f = () => {
+    if (an) an.getByteFrequencyData(fq);
+    rx.clearRect(0, 0, w, w); let live = !sv.paused;
+    for (let k = 0; k < 3; k++) {
+      let v = 0; if (an && !sv.paused) { for (let j = k * 7 + 1; j < k * 7 + 8; j++) v += fq[j]; v /= 7 * 255; }
+      lv[k] += (v - lv[k]) * .16; if (lv[k] > .01) live = true;
+      rx.beginPath(); const n = 160, R = w * (.30 + k * .045), t = calm.matches ? 0 : performance.now() / 2600;
+      for (let i = 0; i <= n; i++) { const a = i / n * 2 * Math.PI, d = fq && !calm.matches ? fq[2 + Math.round(Math.abs(Math.sin(a * 1.5 + k)) * 26)] / 255 : 0, r = R + w * .05 * lv[k] * (.6 + d * 1.4 * Math.sin(a * (5 + k) + t * (k + 1))); rx[i ? 'lineTo' : 'moveTo'](w / 2 + r * Math.cos(a), w / 2 + r * Math.sin(a)); }
+      rx.strokeStyle = `rgba(232,214,188,${.08 + lv[k] * .75})`; rx.lineWidth = w / 640 * (1 + lv[k]); rx.stroke();
+    }
+    if (live) ra = requestAnimationFrame(f);
+  }; f();
 }
-$('panel').addEventListener('change',e=>{if(e.target.type==='radio')fit()});
-const free=()=>{if(url)URL.revokeObjectURL(url);url=''};
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
-  im.onload=()=>{free();url=u;$(im.width>im.height?'oh':'ov').checked=true;$('msg').textContent='Фото стало чорно-білим, як вугільний портрет. Його можна посунути в рамці. Фото лишається у вашому браузері.';fit()};
-  im.onerror=()=>{URL.revokeObjectURL(u);$('msg').textContent='Це фото не відкрилося. Спробуйте JPG або PNG.'};im.src=u};
-$('try').onclick=()=>{const w=list[at];free();$('file').value='';pick=w.art||w.id;$(w.w>w.h?'oh':'ov').checked=true;if(SIZES[w.size])$$('input[name=s]').forEach(i=>i.checked=i.value===w.size);fit();box.close();$('prymirka').scrollIntoView({behavior:calm?'auto':'smooth'})};
-fit();
+pick(0); rings();
+new IntersectionObserver(([e]) => { if (!e.isIntersecting) sv.pause(); }).observe($('#orbit'));
 
-/* Пір’їни від кліку */
-if(!calm&&fine)addEventListener('click',e=>{if(e.clientX&&!box.open&&!root.classList.contains('intro'))puff(e.clientX,e.clientY,3,46)});
+/* Майстерня: німе відео грає, поки його видно */
+const nv = $('#n-v'); new IntersectionObserver(([e]) => { e.isIntersecting && !calm.matches ? nv.play().catch(() => {}) : nv.pause(); }, { threshold: .1 }).observe(nv);
+if (calm.matches) nv.controls = true;
+
+/* Сюжети */
+const cv = $('#cv'), st = { main: 'lev', bg: 'nich', add: new Set() };
+const chips = (k, on) => MIX[k].forEach(o => { const b = document.createElement('button'); b.type = 'button'; b.textContent = o.t; b.dataset.id = o.id; b.onclick = () => { on(o.id); mix(); }; $('#mx-' + k).append(b); });
+chips('main', id => st.main = id); chips('bg', id => st.bg = id); chips('add', id => st.add.has(id) ? st.add.delete(id) : st.add.add(id));
+function mix() {
+  cv.dataset.main = st.main; cv.dataset.bg = st.bg; MIX.add.forEach(a => cv.classList.toggle('add-' + a.id, st.add.has(a.id)));
+  for (const k of ['main', 'bg', 'add']) $$('#mx-' + k + ' button').forEach(b => b.setAttribute('aria-pressed', k === 'add' ? st.add.has(b.dataset.id) : st[k] === b.dataset.id));
+  const m = MIX.main.find(o => o.id === st.main).say, a = MIX.add.filter(o => st.add.has(o.id)).map(o => o.say), g = MIX.bg.find(o => o.id === st.bg).say;
+  const c = [m, ...a].join(', ') + '; ' + g;
+  $('#mix-cap').textContent = c[0].toUpperCase() + c.slice(1);
+  $('#mix-go').href = tg(`Вітаю! Хочу інтер’єрну картину вугіллям. Мій задум: ${c}. Що порадите?`);
 }
+mix();
+
+/* Умови */
+let sz = PRICE.sizes[1], ppl = 1; const sizes = $('#sizes'), col = $('#col');
+PRICE.sizes.forEach(s => {
+  const b = document.createElement('button'); b.setAttribute('role', 'radio'); b.style.cssText = `--w:${s.w};--h:${s.h}`;
+  b.innerHTML = `<span class="sh"></span><b>${s.id}</b><small>${s.w} × ${s.h} см</small><span class="e">${s.eur} €</span><small>${s.note}</small>`;
+  b.onclick = () => { sz = s; sum(); }; sizes.append(b);
+});
+sizes.onkeydown = e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const n = PRICE.sizes.length; sz = PRICE.sizes[(PRICE.sizes.indexOf(sz) + d + n) % n]; sum(); sizes.children[PRICE.sizes.indexOf(sz)].focus(); };
+function sum() {
+  [...sizes.children].forEach((b, i) => { const on = PRICE.sizes[i] === sz; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
+  const e = sz.eur + (ppl - 1) * PRICE.person + (col.checked ? PRICE.color : 0), w = ppl === 1 ? 'людина' : ppl < 5 ? 'людини' : 'людей';
+  $('#pn').textContent = ppl; $('#p-').disabled = ppl === 1; $('#sum').textContent = e + ' €';
+  $('#sum-t').textContent = `${sz.id}, ${ppl} ${w}` + (col.checked ? ', з кольором' : '');
+  $('#go').href = tg(`Вітаю, Ангеліно! Хочу портрет вугіллям: формат ${sz.id} (${sz.w} × ${sz.h} см), ${ppl} ${w}${col.checked ? ', з кольоровим елементом' : ''}. На сайті вийшло ${e} €. Що потрібно, щоб почати?`);
+}
+document.getElementById('p-').onclick = () => { ppl = Math.max(1, ppl - 1); sum(); }; document.getElementById('p+').onclick = () => { ppl = Math.min(10, ppl + 1); sum(); };
+col.onchange = sum; sum();
+})();
