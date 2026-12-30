@@ -15,3 +15,5 @@
 Вітальня: рендер із моделей Poly Haven (CC0).
 Янгол, візерунок і малюнки для вітальні: The Metropolitan Museum of Art, Open Access (CC0), № 208656, 217363, 337103, 366340, 337907, 368845, 898707.
 Шрифти Commissioner, Tenor Sans і Great Vibes (SIL OFL); `krylata-display` це звужена версія Tenor Sans.
+
+Варіанти у `v/4`–`v/6`: янголятка The Met № 208656 і 208657 (CC0), рами Poly Haven (CC0).
