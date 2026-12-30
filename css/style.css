@@ -156,3 +156,5 @@ dialog button{position:absolute;z-index:2;width:52px;height:52px;font-size:30px;
  .end{padding-inline:20px}dialog .nv{top:auto;bottom:10px;translate:none}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+
+.words{align-items:center}.words .vd{width:100%;height:auto;border-radius:14px;box-shadow:0 24px 60px rgba(20,20,25,.18)}
