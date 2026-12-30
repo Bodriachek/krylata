@@ -1,38 +1,42 @@
 (() => {
 'use strict';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const root = document.documentElement; root.classList.add('js');
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), wide = matchMedia('(min-width: 821px)');
 const tg = t => `https://t.me/${TG}?text=${encodeURIComponent(t)}`;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const step = (p, a, b) => { const t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t); };
 
-/* Двері: гортання збільшує шпарину, доки не опинишся всередині */
-const door = $('.door'), din = $('.door-in'), top = $('#top');
-let tick = 0;
+/* Гортання: паралакс, прогулянка галереєю, шпарина, лінії */
+const hero = $('.hero'), walk = $('.walk'), track = $('#track'), peek = $('.peek'), pk = $('.pk'), pg = $('#pg'), plate = $('.plate'), gift = $('.gift');
+let tick = 0, run = 0;
+function measure() {
+  if (wide.matches) { run = Math.max(0, track.scrollWidth - innerWidth); walk.style.height = run + innerHeight + 'px'; }
+  else { run = 0; walk.style.height = ''; track.style.transform = ''; }
+  scene();
+}
 function scene() {
-  tick = 0;
-  const run = door.offsetHeight - innerHeight, p = clamp(scrollY / run), q = calm.matches ? (p > .3 ? 1 : 0) : p;
-  const s = din.style, z = Math.pow(13, step(q, 0, .74));
-  s.setProperty('--z', calm.matches ? 1 : z.toFixed(3));
-  s.setProperty('--ps', (.52 + .48 * step(q, .05, .8)).toFixed(3));
-  s.setProperty('--po', (1 - step(q, .5, .72)).toFixed(3));
-  s.setProperty('--to', (1 - step(q, .02, .22)).toFixed(3));
-  const n = step(q, .68, .88); s.setProperty('--no', n.toFixed(3));
-  s.setProperty('--nv', n > .02 ? 'visible' : 'hidden'); s.setProperty('--kv', q > .5 ? 'hidden' : 'visible');
-  top.classList.toggle('on', p > .66);
+  tick = 0; const H = innerHeight;
+  if (scrollY < H * 1.2 && !calm.matches) hero.style.setProperty('--sy', (scrollY / H).toFixed(3));
+  if (run) { const p = clamp(-walk.getBoundingClientRect().top / run); track.style.transform = `translate3d(${(-p * run).toFixed(1)}px,0,0)`; walk.style.setProperty('--p', p.toFixed(4)); }
+  const r = peek.getBoundingClientRect();
+  if (r.top < H && r.bottom > 0) {
+    let q = clamp(-r.top / (r.height - H)); if (calm.matches) q = q > .25 ? 1 : 0;
+    const s = 1.85 * Math.pow(15, step(q, .04, .7)); pg.setAttribute('transform', `translate(0 -20) scale(${s.toFixed(3)}) translate(0 20)`);
+    plate.style.visibility = q > .72 ? 'hidden' : ''; pk.style.setProperty('--k', step(q, .5, .8).toFixed(3)); pk.style.setProperty('--ho', (1 - step(q, .02, .16)).toFixed(3));
+  }
+  const g = gift.getBoundingClientRect();
+  if (g.top < H && g.bottom > 0) { const p = clamp((H - g.top) / (g.height + H * .2)); gift.style.setProperty('--d', step(p, .15, .95).toFixed(3)); if (!calm.matches) gift.style.setProperty('--gx', (.5 - p).toFixed(3)); }
 }
 const ask = () => { tick ||= requestAnimationFrame(scene); };
-addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); calm.addEventListener('change', ask); scene();
-$('#key').onclick = () => scrollTo({ top: (door.offsetHeight - innerHeight) * .95, behavior: calm.matches ? 'auto' : 'smooth' });
+addEventListener('scroll', ask, { passive: true }); addEventListener('resize', measure); addEventListener('load', measure); measure();
+track.addEventListener('focusin', e => { if (!run) return; $('.stick').scrollLeft = 0; if (!e.target.matches(':focus-visible')) return; const b = e.target.getBoundingClientRect(), x = b.left - track.getBoundingClientRect().left + b.width / 2 - innerWidth / 2; scrollTo({ top: walk.offsetTop + clamp(x, 0, run), behavior: 'auto' }); });
 
-/* Поява під час гортання */
-const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-$$('.rv').forEach(e => io.observe(e));
-
-/* Матове скло */
-const glass = $('#glass'), gi = $('input', glass);
-gi.oninput = () => glass.style.setProperty('--g', gi.value + '%');
+/* Матове скло йде за вказівником */
+const lk = $('#glass'), gi = $('input', lk); let gx = 50, gt = 50, ga = 0;
+const glide = () => { gx += (gt - gx) * .12; lk.style.setProperty('--g', gx.toFixed(2) + '%'); ga = Math.abs(gt - gx) > .05 ? requestAnimationFrame(glide) : 0; };
+const to = v => { gt = clamp(v, 12, 88); ga ||= requestAnimationFrame(glide); };
+gi.oninput = () => to(+gi.value);
+lk.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') to(e.clientX / innerWidth * 100); });
 
 /* Підписи й перегляд зблизька */
 $$('[data-cap]').forEach(c => c.textContent = WORKS[c.dataset.cap] || '');
@@ -43,90 +47,68 @@ $('.x', box).onclick = () => box.close(); $('.pv', box).onclick = () => show(at 
 box.onclick = e => { if (e.target === box || e.target.tagName === 'FIGURE') box.close(); };
 box.onkeydown = e => { if (e.key === 'ArrowLeft') show(at - 1); if (e.key === 'ArrowRight') show(at + 1); };
 
-/* Аркуш / у домі */
-const turn = $('#turn'), tb = $$('.seg button', turn);
-tb.forEach((b, i) => b.onclick = () => { turn.classList.toggle('home', !!i); tb.forEach((x, k) => x.setAttribute('aria-pressed', k === i)); $('.pic', turn).tabIndex = i ? -1 : 0; $('.room', turn).tabIndex = i ? 0 : -1; });
-
-/* Музика: сім історій на орбіті, вузли наповнюються, як місяць */
-const sv = $('#s-v'), moons = $('#moons'), sp = $('#s-play'); let cur = 0, ac, an, fq;
-STORIES.forEach((s, i) => {
-  const a = (i / STORIES.length) * 2 * Math.PI - Math.PI / 2, x = Math.cos(a), y = Math.sin(a), b = document.createElement('button');
-  b.style.setProperty('--x', x.toFixed(4)); b.style.setProperty('--y', y.toFixed(4));
-  b.className = Math.abs(x) < .2 ? (y < 0 ? 'o-t' : 'o-b') : x > 0 ? 'o-r' : 'o-l';
-  b.innerHTML = '<i></i><b></b>'; $('b', b).textContent = s.t; b.setAttribute('aria-label', 'Історія: ' + s.t);
-  b.onclick = () => { pick(i); play(); }; moons.append(b);
-});
-const mb = $$('button', moons);
-function pick(i) {
-  cur = (i + STORIES.length) % STORIES.length; const s = STORIES[cur];
-  sv.poster = `img/v-${s.id}.webp`; sv.src = `video/${s.id}.mp4`; sv.setAttribute('aria-label', 'Відеоісторія портрета: ' + s.t);
-  $('#s-n').textContent = cur + 1; $('#s-t').textContent = s.t;
-  mb.forEach((b, k) => { b.setAttribute('aria-current', k === cur); b.firstChild.style.setProperty('--f', '0%'); });
+/* Музика: одна лінія, яку веде звук */
+const sv = $('#s-v'), mv = $('.m-v'), sp = $('#s-play'), names = $('#names'), music = $('.music'); let cur = 0, ac, an, td;
+STORIES.forEach((s, i) => { const l = document.createElement('li'), b = document.createElement('button'); b.textContent = s.t; b.onclick = () => { pick(i); play(); }; l.append(b); names.append(l); });
+const nb = $$('button', names);
+function pick(i) { cur = (i + STORIES.length) % STORIES.length; const s = STORIES[cur]; sv.poster = `img/v-${s.id}.webp`; sv.src = `video/${s.id}.mp4`; sv.setAttribute('aria-label', 'Відеоісторія портрета: ' + s.t); nb.forEach((b, k) => b.setAttribute('aria-current', k === cur)); }
+function play() {
+  if (!ac) try { ac = new (window.AudioContext || window.webkitAudioContext)(); an = ac.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = .8; td = new Uint8Array(an.fftSize); ac.createMediaElementSource(sv).connect(an); an.connect(ac.destination); } catch (e) { an = null; }
+  ac && ac.resume(); sv.play().catch(() => {});
 }
-function audio() {
-  if (ac) { ac.resume(); return; }
-  try { ac = new (window.AudioContext || window.webkitAudioContext)(); an = ac.createAnalyser(); an.fftSize = 128; an.smoothingTimeConstant = .86; fq = new Uint8Array(an.frequencyBinCount); ac.createMediaElementSource(sv).connect(an); an.connect(ac.destination); ac.resume(); } catch (e) { an = null; }
-}
-function play() { audio(); sv.play().catch(() => {}); }
-const label = () => sp.textContent = sv.paused ? (sv.currentTime ? 'Продовжити' : 'Увімкнути зі звуком') : 'Зупинити';
 sp.onclick = sv.onclick = () => sv.paused ? play() : sv.pause();
-$('#s-prev').onclick = () => { const p = !sv.paused; pick(cur - 1); p ? play() : label(); };
-$('#s-next').onclick = () => { const p = !sv.paused; pick(cur + 1); p ? play() : label(); };
-sv.onplay = () => { label(); rings(); }; sv.onpause = label;
-sv.ontimeupdate = () => mb[cur].firstChild.style.setProperty('--f', (sv.currentTime / (sv.duration || 1) * 100).toFixed(1) + '%');
+sv.onplay = sv.onpause = () => { mv.classList.toggle('on', !sv.paused); $('span', sp).textContent = sv.paused ? 'зі звуком' : 'пауза'; sp.setAttribute('aria-label', sv.paused ? 'Увімкнути зі звуком' : 'Зупинити'); };
 sv.onended = () => { pick(cur + 1); play(); };
-const rc = $('#rings'), rx = rc.getContext('2d'); let ra = 0;
-function rings() {
-  cancelAnimationFrame(ra);
-  const w = rc.width = rc.clientWidth * Math.min(devicePixelRatio, 2); rc.height = w;
-  const lv = [0, 0, 0];
-  const f = () => {
-    if (an) an.getByteFrequencyData(fq);
-    rx.clearRect(0, 0, w, w); let live = !sv.paused;
-    for (let k = 0; k < 3; k++) {
-      let v = 0; if (an && !sv.paused) { for (let j = k * 7 + 1; j < k * 7 + 8; j++) v += fq[j]; v /= 7 * 255; }
-      lv[k] += (v - lv[k]) * .16; if (lv[k] > .01) live = true;
-      rx.beginPath(); const n = 160, R = w * (.30 + k * .045), t = calm.matches ? 0 : performance.now() / 2600;
-      for (let i = 0; i <= n; i++) { const a = i / n * 2 * Math.PI, d = fq && !calm.matches ? fq[2 + Math.round(Math.abs(Math.sin(a * 1.5 + k)) * 26)] / 255 : 0, r = R + w * .05 * lv[k] * (.6 + d * 1.4 * Math.sin(a * (5 + k) + t * (k + 1))); rx[i ? 'lineTo' : 'moveTo'](w / 2 + r * Math.cos(a), w / 2 + r * Math.sin(a)); }
-      rx.strokeStyle = `rgba(232,214,188,${.08 + lv[k] * .75})`; rx.lineWidth = w / 640 * (1 + lv[k]); rx.stroke();
+pick(0);
+const wc = $('#wave'), wx = wc.getContext('2d'); let wa = 0, amp = 0;
+function wave(t) {
+  wa = 0; const d = Math.min(devicePixelRatio, 2), w = music.clientWidth, h = music.clientHeight;
+  if (wc.width !== Math.round(w * d) || wc.height !== Math.round(h * d)) { wc.width = Math.round(w * d); wc.height = Math.round(h * d); }
+  wx.setTransform(d, 0, 0, d, 0, 0); wx.clearRect(0, 0, w, h);
+  let e = 0; if (an && !sv.paused) { an.getByteTimeDomainData(td); for (let i = 0; i < td.length; i += 4) e += Math.abs(td[i] - 128); e = e / (td.length / 4) / 40; }
+  amp += (clamp(e, 0, 1.4) - amp) * .12;
+  const v = mv.getBoundingClientRect(), y0 = v.top - music.getBoundingClientRect().top, T = t / 1000;
+  for (let k = 0; k < 3; k++) {
+    wx.beginPath();
+    for (let x = -4; x <= w + 4; x += 4) {
+      const u = x / w, env = Math.sin(Math.PI * clamp(u)) ** 1.4, s = an && !sv.paused ? (td[Math.floor(u * 500) + 200 & 1023] - 128) / 128 : 0;
+      const y = y0 + v.height * (wide.matches ? .8 - .62 * step(u, .1, .9) : .5) + (Math.sin(u * 7 + T * .5 + k * .5) * 26 + Math.sin(u * 15 - T * .8 + k) * 10) * (1 - k * .2) + env * (amp * 74 * Math.sin(u * 34 + T * 3.2 + k * .9) + s * 90 * (1 - k * .3));
+      wx[x < 0 ? 'moveTo' : 'lineTo'](x, y);
     }
-    if (live) ra = requestAnimationFrame(f);
-  }; f();
+    wx.strokeStyle = k ? `rgba(126,31,43,${.3 - k * .1})` : '#7e1f2b'; wx.lineWidth = k ? 1 : 1.7; wx.stroke();
+  }
+  if (seen && !calm.matches) wa = requestAnimationFrame(wave);
 }
-pick(0); rings();
-new IntersectionObserver(([e]) => { if (!e.isIntersecting) sv.pause(); }).observe($('#orbit'));
+let seen = false;
+new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wa ||= requestAnimationFrame(wave); else sv.pause(); }).observe(music);
 
-/* Майстерня: німе відео грає, поки його видно */
-const nv = $('#n-v'); new IntersectionObserver(([e]) => { e.isIntersecting && !calm.matches ? nv.play().catch(() => {}) : nv.pause(); }, { threshold: .1 }).observe(nv);
-if (calm.matches) nv.controls = true;
+/* Майстерня */
+const nv = $('#n-v'); new IntersectionObserver(([e]) => { e.isIntersecting && !calm.matches ? nv.play().catch(() => {}) : nv.pause(); }).observe(pk);
 
-/* Сюжети */
-const cv = $('#cv'), st = { main: 'lev', bg: 'nich', add: new Set() };
-const chips = (k, on) => MIX[k].forEach(o => { const b = document.createElement('button'); b.type = 'button'; b.textContent = o.t; b.dataset.id = o.id; b.onclick = () => { on(o.id); mix(); }; $('#mx-' + k).append(b); });
-chips('main', id => st.main = id); chips('bg', id => st.bg = id); chips('add', id => st.add.has(id) ? st.add.delete(id) : st.add.add(id));
-function mix() {
-  cv.dataset.main = st.main; cv.dataset.bg = st.bg; MIX.add.forEach(a => cv.classList.toggle('add-' + a.id, st.add.has(a.id)));
-  for (const k of ['main', 'bg', 'add']) $$('#mx-' + k + ' button').forEach(b => b.setAttribute('aria-pressed', k === 'add' ? st.add.has(b.dataset.id) : st[k] === b.dataset.id));
-  const m = MIX.main.find(o => o.id === st.main).say, a = MIX.add.filter(o => st.add.has(o.id)).map(o => o.say), g = MIX.bg.find(o => o.id === st.bg).say;
-  const c = [m, ...a].join(', ') + '; ' + g;
-  $('#mix-cap').textContent = c[0].toUpperCase() + c.slice(1);
-  $('#mix-go').href = tg(`Вітаю! Хочу інтер’єрну картину вугіллям. Мій задум: ${c}. Що порадите?`);
+/* Колажі */
+const stage = $('#stage'); let ci = 0;
+const PCS = ['arc', 'cir', 'kry', 'kvi', 'sm', 'k1', 'k2', 'mar', 'yan', 'amu', 'lev', 'sm2', 'piv'];
+function collage(i) {
+  ci = (i + COLLAGES.length) % COLLAGES.length; const c = COLLAGES[ci]; stage.classList.toggle('arcd', !!c.arcd);
+  PCS.forEach(p => { const s = $('.' + p, stage).style, v = c[p]; s.setProperty('--o', v ? 1 : 0); s.setProperty('--s', v ? 1 : .8); if (v) { s.setProperty('--x', v[0] + '%'); s.setProperty('--y', v[1] + '%'); s.setProperty('--w', v[2] + '%'); s.setProperty('--r', v[3] + 'deg'); } });
+  $('#mx-name').textContent = c.t; stage.setAttribute('aria-label', 'Колаж: ' + c.t);
+  $('#mx-go').href = tg(`Вітаю, Ангеліно! Хочу картину для інтер’єру. Сподобалася ідея «${c.t}». Що порадите?`);
 }
-mix();
+$('#mx-next').onclick = () => collage(ci + 1); collage(0);
+if (!calm.matches) $('.mix').addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const b = stage.getBoundingClientRect(); stage.style.setProperty('--mx', clamp((e.clientX - b.left) / b.width * 2 - 1, -1, 1).toFixed(2)); stage.style.setProperty('--my', clamp((e.clientY - b.top) / b.height * 2 - 1, -1, 1).toFixed(2)); });
 
-/* Умови */
-let sz = PRICE.sizes[1], ppl = 1; const sizes = $('#sizes'), col = $('#col');
+/* Ціни */
+let sz = PRICE.sizes[1], ppl = 1; const sizes = $('#sizes'), nest = $('#nest'), col = $('#col');
 PRICE.sizes.forEach(s => {
-  const b = document.createElement('button'); b.setAttribute('role', 'radio'); b.style.cssText = `--w:${s.w};--h:${s.h}`;
-  b.innerHTML = `<span class="sh"></span><b>${s.id}</b><small>${s.w} × ${s.h} см</small><span class="e">${s.eur} €</span><small>${s.note}</small>`;
-  b.onclick = () => { sz = s; sum(); }; sizes.append(b);
+  const b = document.createElement('button'); b.setAttribute('role', 'radio'); b.innerHTML = `<b>${s.id}</b><small>${s.w} × ${s.h} см<br>${s.note}</small><b>${s.eur} €</b>`; b.onclick = () => { sz = s; sum(); }; sizes.append(b);
 });
-sizes.onkeydown = e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const n = PRICE.sizes.length; sz = PRICE.sizes[(PRICE.sizes.indexOf(sz) + d + n) % n]; sum(); sizes.children[PRICE.sizes.indexOf(sz)].focus(); };
+[...PRICE.sizes].reverse().forEach(s => { nest.insertAdjacentHTML('beforeend', `<g data-s="${s.id}"><rect x="0" y="${70 - s.h}" width="${s.w}" height="${s.h}"/><text x="${s.w - 1.2}" y="${70 - s.h + 3.6}" text-anchor="end">${s.id}</text></g>`); });
+sizes.onkeydown = e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const n = PRICE.sizes.length, i = (PRICE.sizes.indexOf(sz) + d + n) % n; sz = PRICE.sizes[i]; sum(); sizes.children[i].focus(); };
 function sum() {
   [...sizes.children].forEach((b, i) => { const on = PRICE.sizes[i] === sz; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
+  $$('g', nest).forEach(g => g.classList.toggle('on', g.dataset.s === sz.id));
   const e = sz.eur + (ppl - 1) * PRICE.person + (col.checked ? PRICE.color : 0), w = ppl === 1 ? 'людина' : ppl < 5 ? 'людини' : 'людей';
-  $('#pn').textContent = ppl; $('#p-').disabled = ppl === 1; $('#sum').textContent = e + ' €';
-  $('#sum-t').textContent = `${sz.id}, ${ppl} ${w}` + (col.checked ? ', з кольором' : '');
+  $('#pn').textContent = ppl; document.getElementById('p-').disabled = ppl === 1; $('#sum').textContent = e + ' €';
   $('#go').href = tg(`Вітаю, Ангеліно! Хочу портрет вугіллям: формат ${sz.id} (${sz.w} × ${sz.h} см), ${ppl} ${w}${col.checked ? ', з кольоровим елементом' : ''}. На сайті вийшло ${e} €. Що потрібно, щоб почати?`);
 }
 document.getElementById('p-').onclick = () => { ppl = Math.max(1, ppl - 1); sum(); }; document.getElementById('p+').onclick = () => { ppl = Math.min(10, ppl + 1); sum(); };
