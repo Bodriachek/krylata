@@ -85,17 +85,20 @@ new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wa ||= re
 /* Майстерня */
 const nv = $('#n-v'); new IntersectionObserver(([e]) => { e.isIntersecting && !calm.matches ? nv.play().catch(() => {}) : nv.pause(); }).observe(pk);
 
-/* Колажі */
-const stage = $('#stage'); let ci = 0;
-const PCS = ['arc', 'cir', 'kry', 'kvi', 'sm', 'k1', 'k2', 'mar', 'yan', 'amu', 'lev', 'sm2', 'piv'];
-function collage(i) {
-  ci = (i + COLLAGES.length) % COLLAGES.length; const c = COLLAGES[ci]; stage.classList.toggle('arcd', !!c.arcd);
-  PCS.forEach(p => { const s = $('.' + p, stage).style, v = c[p]; s.setProperty('--o', v ? 1 : 0); s.setProperty('--s', v ? 1 : .8); if (v) { s.setProperty('--x', v[0] + '%'); s.setProperty('--y', v[1] + '%'); s.setProperty('--w', v[2] + '%'); s.setProperty('--r', v[3] + 'deg'); } });
-  $('#mx-name').textContent = c.t; stage.setAttribute('aria-label', 'Колаж: ' + c.t);
-  $('#mx-go').href = tg(`Вітаю, Ангеліно! Хочу картину для інтер’єру. Сподобалася ідея «${c.t}». Що порадите?`);
+/* Картини для дому */
+const picsBox = $('#pics'), subj = $('#subj');
+ROOM.forEach((r, i) => {
+  const s = document.createElement('div'); s.className = 'scene';
+  r.p.forEach(([f, x, y, w, a]) => { const g = document.createElement('figure'); g.style.cssText = `left:${x}%;top:${y}%;width:${w}%;aspect-ratio:${a}`; const m = new Image(); m.loading = 'lazy'; m.alt = ''; m.src = `img/${f}.webp`; g.append(m); s.append(g); });
+  picsBox.append(s);
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = r.t; b.onclick = () => hang(i); subj.append(b);
+});
+function hang(i) {
+  const r = ROOM[i]; $$('.scene', picsBox).forEach((s, k) => s.classList.toggle('on', k === i)); $$('button', subj).forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  $('#rm-by').textContent = `«${r.t}», ${r.by}`; $('.rm').alt = `Світла вітальня, над диваном «${r.t}»`;
+  $('#mx-go').href = tg(`Вітаю, Ангеліно! Хочу картину вугіллям для дому. Сподобався сюжет «${r.t}». Що порадите?`);
 }
-$('#mx-next').onclick = () => collage(ci + 1); collage(0);
-if (!calm.matches) $('.mix').addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const b = stage.getBoundingClientRect(); stage.style.setProperty('--mx', clamp((e.clientX - b.left) / b.width * 2 - 1, -1, 1).toFixed(2)); stage.style.setProperty('--my', clamp((e.clientY - b.top) / b.height * 2 - 1, -1, 1).toFixed(2)); });
+hang(0);
 
 /* Ціни */
 let sz = PRICE.sizes[1], ppl = 1; const sizes = $('#sizes'), nest = $('#nest'), col = $('#col');
