@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Крилата художниця · варіант 2</title><link rel="icon" href="../../img/icon.png"><link rel="stylesheet" href="../a/base.css?v=1">
+<style>
+:root{--w:#f4f3f1;--b:#7c1626;--m:clamp(18px,3vw,52px)}
+body{color:var(--w);background:#8b8b8d;overflow-x:clip}
+.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(60vmax 50vmax at var(--gx,50%) var(--gy,40%),rgba(255,255,255,.55),transparent 70%),linear-gradient(160deg,#77777a,#9b9b9d 60%,#87878a)}
+.bg:after{content:"";position:absolute;inset:0;background:url(../../img/zerno.png);opacity:.06}
+h1,h2,.c{font-family:SS,sans-serif;font-weight:200;line-height:.86;text-transform:uppercase;letter-spacing:-.005em}
+.sc{font-family:GV,cursive;font-weight:400;text-transform:none;letter-spacing:0;line-height:1}
+.top{position:absolute;inset:0 0 auto;z-index:9;display:flex;justify-content:space-between;padding:18px var(--m);font-size:15px}.top a{text-decoration:none;padding:8px 0}.top nav{display:flex;gap:26px}.top a:hover{opacity:.65}
+.hero{height:100svh;min-height:600px;position:relative;display:grid;place-items:center;overflow:hidden}
+.orb{position:relative;width:min(70vh,82vw);aspect-ratio:1}
+.orb .cir{position:absolute;inset:0;clip-path:circle(50%);isolation:isolate}.orb:before{content:"";position:absolute;inset:-35%;border-radius:50%;background:radial-gradient(closest-side,transparent 58.4%,rgba(255,255,255,.6) 58.9%,transparent)}
+.cir video{filter:brightness(1.45);position:absolute;width:100%;height:auto;top:-68%}
+.ln{position:absolute;border:1px solid rgba(255,255,255,.55);border-radius:50%;left:50%;top:50%;translate:-50% -50%}
+.ln.a{width:138%;aspect-ratio:1}.ln.b{width:196%;aspect-ratio:1;border-color:rgba(255,255,255,.3)}.ln.d{width:262%;aspect-ratio:1;border-color:rgba(255,255,255,.18)}
+.sat{position:absolute;left:50%;top:50%;width:0;height:0;animation:sp var(--t) linear infinite;rotate:var(--r)}
+@keyframes sp{to{transform:rotate(360deg)}}.orb:before{z-index:1;pointer-events:none}.sat{z-index:2}
+.sat button{position:absolute;width:var(--s);aspect-ratio:1;border-radius:50%;overflow:hidden;left:calc(var(--d) - var(--s)/2);top:calc(var(--s)/-2);animation:sp var(--t) linear infinite reverse;rotate:calc(var(--r)*-1);box-shadow:0 10px 30px rgba(20,20,25,.35);outline:1px solid rgba(255,255,255,.6);outline-offset:6px}
+.sat img{width:100%;height:100%;object-fit:cover;object-position:var(--o,50% 20%);transition:scale .6s}.sat button:hover img{scale:1.12}
+.hero h1{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:24vh;pointer-events:none;font-size:min(21vw,38vh)}
+.hero h1 .sc{font-size:.52em;margin-top:-.1em;margin-left:.5em}
+.hero p{position:absolute;left:var(--m);bottom:30px}.hero p+p{left:auto;right:var(--m);text-align:right}
+.ring{height:560vh;position:relative}.st{position:sticky;top:0;height:100svh;overflow:hidden;perspective:1500px}
+.cyl{position:absolute;left:50%;top:45%;transform-style:preserve-3d}
+.cyl button{position:absolute;transform-style:preserve-3d;translate:-50% -50%;will-change:transform,opacity}
+.cyl img{height:min(62vh,96vw);width:auto;max-width:none;box-shadow:0 40px 70px rgba(18,18,22,.45)}
+.nm{position:absolute;left:0;right:0;bottom:0;height:.95em;font-size:min(15vw,21vh);text-align:center;white-space:nowrap}.nm span{position:absolute;left:50%;top:0;will-change:transform,opacity}
+.lens{height:260vh;position:relative}.lens .st{display:grid;place-items:center}.lens video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;clip-path:circle(var(--cr,18%) at 50% 50%)}
+.lens .st:after{content:"";position:absolute;inset:0;background:rgba(40,38,38,.38);opacity:var(--o,0);pointer-events:none}.lens .c,.lens button{z-index:1}.lens .c{position:relative;font-size:min(13vw,20vh);text-align:center;text-shadow:0 0 60px rgba(20,20,25,.6);opacity:var(--o,0)}.lens .st button{white-space:nowrap;position:absolute;bottom:34px;left:50%;translate:-50%;padding:14px 26px;border-radius:40px;background:rgba(255,255,255,.22);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);opacity:var(--o,0)}
+.alb{padding:16vh 0 14vh}.alb h2{font-size:min(15vw,24vh);padding:0 var(--m) 6vh}
+.reel{display:flex;gap:22px;overflow-x:auto;padding:0 var(--m) 20px;scrollbar-width:none}.reel::-webkit-scrollbar{display:none}
+.reel button{flex:0 0 clamp(190px,19vw,320px);text-align:left}.reel video{width:100%;aspect-ratio:.62;object-fit:cover;border-radius:999px;filter:grayscale(1) brightness(1.05);transition:.8s}.reel button:hover video{filter:none}.reel span{display:block;padding-top:14px;text-align:center}
+.lt{background:linear-gradient(transparent,#e9e8e6 26vh);color:#1c1c1e;padding-top:30vh}
+.gift{display:grid;grid-template-columns:1fr 1fr;gap:4vw;padding:0 var(--m);align-items:end;position:relative}
+.gift figure{position:relative;height:104vh;overflow:hidden}.gift figure:before{content:"";position:absolute;left:50%;bottom:0;width:min(92%,96vh);aspect-ratio:1;translate:-50% 22%;border-radius:50%;background:radial-gradient(circle at 40% 25%,#fff,#c9c8c6)}
+.gift img{position:absolute;left:50%;top:0;height:165vh;width:auto;max-width:none;translate:-50%}
+.gift figure{margin-bottom:0}.gift{border-bottom:1px solid #8f8e8c;margin:0 var(--m);padding:0!important}
+.gift div{padding-bottom:16vh}.gift h2,.home h2,.pr h2{font-size:min(13vw,22vh)}.gift h2 .sc,.home .sc,.pr .sc{color:var(--b);font-size:.66em;white-space:nowrap}.gift p{max-width:25em;margin-top:26px;font-size:18px}
+.home{padding:20vh 0 0;display:grid}.home h2{padding:0 var(--m) 5vh}.home .rm{position:relative;margin:0 var(--m);overflow:hidden;border-radius:26px}.home .rm>img{width:100%;height:min(92vh,60vw);object-fit:cover;object-position:50% 18%}.home .hang{position:absolute!important;height:auto!important;left:50%;top:12%;width:32%!important;translate:-50%;box-shadow:0 0 0 5px #222,0 26px 40px rgba(30,30,34,.35)}
+.home .gl{position:absolute;right:22px;bottom:22px;max-width:22em;padding:22px 26px;border-radius:18px;background:rgba(255,255,255,.5);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.qt{padding:20vh var(--m);text-align:center;display:grid;gap:12vh}.qt .sc{font-size:clamp(50px,8vw,130px);color:var(--b)}.qt p+p{max-width:40em;margin:26px auto 0}
+.pr{padding:4vh var(--m) 14vh}.pr form{display:grid;grid-template-columns:1fr 1fr;gap:5vw;margin-top:7vh}
+.fr{position:relative;height:76vh;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#fff,#d6d5d3 75%);border-radius:26px;overflow:hidden}.fr img{height:calc(var(--h,40)*.92vh);width:calc(var(--wd,30)*.92vh);object-fit:cover;object-position:50% 20%;transition:.9s cubic-bezier(.2,.8,.1,1);box-shadow:0 24px 50px rgba(20,20,25,.35)}
+.op label.s{display:grid;grid-template-columns:2.2em 1fr auto;align-items:baseline;border-bottom:1px solid #bdbcba;cursor:pointer;font:200 clamp(44px,5.4vw,84px)/1.15 SS;transition:.3s}.op label.s small{font:400 15px ON;color:#66666a}.op label.s:has(:checked){color:var(--b);padding-left:14px}.op label.s:has(:focus-visible){outline:2px solid var(--b)}
+.op .q,.op .ck{display:flex;gap:14px;align-items:center;padding-top:22px;min-height:44px}.op .q button{width:44px;height:44px;border-radius:50%;border:1px solid #aaa}.ck input{width:20px;height:20px;accent-color:var(--b)}
+.tt{display:flex;justify-content:space-between;align-items:center;padding-top:34px;gap:20px;flex-wrap:wrap}.sum{font:200 clamp(70px,8vw,130px)/.9 SS}.go{background:var(--b);color:#fff;text-decoration:none;border-radius:60px;padding:20px 34px}.go:hover{background:#1c1c1e}
+footer{padding:0 var(--m) 30px;display:flex;justify-content:space-between;color:#1c1c1e;background:#e9e8e6}
+@media(max-width:760px){
+.top nav a:not(:last-child){display:none}.hero h1{font-size:31vw}.hero h1 .sc{font-size:.6em;margin-left:0}.hero p{bottom:22px;max-width:46%;font-size:15px}
+.orb{width:84vw}.ring{height:640vh}.cyl img{height:min(54svh,112vw)}.cyl{top:43%}.nm{font-size:22vw;bottom:5svh}
+.lens .c{font-size:21vw}.alb h2,.gift h2,.home h2,.pr h2{font-size:21vw}.reel button{flex-basis:56vw}
+.gift{grid-template-columns:1fr}.gift figure{height:88svh;order:-1}.gift img{height:132svh}.gift div{padding-bottom:4vh}
+.home .rm{margin:0}.home .rm{border-radius:0}.home .rm>img{height:100vw;object-position:50% 0}.home .hang{width:56%!important;top:19%}.home .gl{position:static;max-width:none;border-radius:0;background:none;padding:22px var(--m)}
+.pr form{grid-template-columns:1fr}.fr{height:92vw}.fr img{height:calc(var(--h,40)*1.12vw);width:calc(var(--wd,30)*1.12vw)}.op label.s small{font-size:14px}.go{width:100%;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){.sat,.sat button{animation:none}}
+</style></head><body><div class="bg"></div>
+<header class="top"><span>Ангеліна Горбик</span><nav><a href="#roboty">Роботи</a><a href="#video">Відео</a><a href="#dar">Подарунок</a><a href="#cina">Ціни</a></nav></header>
+<section class="hero"><div class="orb"><i class="ln a"></i><i class="ln b"></i><i class="ln d"></i><div class="cir"><video data-src="../../video/maisternia.mp4" poster="../../img/v-maisternia.webp" muted loop playsinline></video></div><div id="sat"></div></div><h1>Крилата<span class="sc">художниця</span></h1><p>Портрети вугіллям</p><p>Ніч, лампа, олівці</p></section>
+<section class="ring" id="roboty"><div class="st"><div class="cyl" id="cyl"></div><div class="nm c" id="nm" aria-hidden="true"></div></div></section>
+<section class="lens"><div class="st"><video data-src="../../video/maty-syn.mp4" poster="../../img/v-maty-syn.webp" muted loop playsinline></video><p class="c">усе починається<br>з очей</p><button data-video="maty-syn">Дивитися зі звуком</button></div></section>
+<section class="alb" id="video"><h2>Хто під<br>олівцем</h2><div class="reel" id="reel"></div></section>
+<div class="lt"><section class="gift" id="dar"><figure><img src="../../img/pakunok.webp" alt="Ангеліна тримає запакований у червоний папір портрет з білою стрічкою"></figure><div><h2>Відкрити<br><span class="sc">і замовкнути</span></h2><p>Під папером і стрічкою людина, яку ви любите. Намальована рукою, одна така на світі.</p></div></section>
+<section class="home"><h2>Картина <span class="sc">для дому</span></h2><div class="rm"><img src="../../img/kimnata.webp" alt="Світла вітальня"><img class="hang" src="../../img/k-pohliad.webp" alt="Малюнок вугіллям: погляд великим планом"><p class="gl">Погляд на всю стіну, квіти, тварина, море. Сюжет і розмір підбираємо під вашу кімнату.</p></div></section>
+<section class="qt"><blockquote><p class="sc">Так малювати людей&nbsp;— потрібно відчувати!</p><p>Це просто вауууу. Безмежно вдячна за талант та таку красу! Щиро зичу робити таку красу надалі! Отримувати задоволення та прибуток! Вдячність та сатисфакцію! Це кайф. Мені неймовірно приємно отримати такий шедевр!</p></blockquote><blockquote><p class="sc">Вауууу, як гарно. Плачу</p></blockquote></section>
+<section class="pr" id="cina"><h2>Розмір <span class="sc">і ціна</span></h2><form class="calc"><div class="fr"><img src="../../img/dotyk.webp" alt="Портрет в обраному форматі"></div><div class="op">
+<label class="s"><input class="vh" type="radio" name="s" value="A4">A4<small>20 × 30 см</small><span>150 €</span></label><label class="s"><input class="vh" type="radio" name="s" value="A3" checked>A3<small>30 × 40 см</small><span>200 €</span></label><label class="s"><input class="vh" type="radio" name="s" value="A2">A2<small>40 × 60 см</small><span>350 €</span></label><label class="s"><input class="vh" type="radio" name="s" value="A1">A1<small>50 × 70 см</small><span>500 €</span></label>
+<div class="q">Людей на портреті <button type="button" data-d="-1" aria-label="Менше">−</button><span class="nn">1</span><button type="button" data-d="1" aria-label="Більше">+</button><input type="hidden" name="n" value="1"></div><label class="ck"><input type="checkbox" name="c"> Кольоровий елемент, +35 €</label>
+<div class="tt"><output class="sum"></output><a class="go" target="_blank" rel="noopener">Написати Ангеліні</a></div></div></form></section></div>
+<footer><span>Крилата художниця</span><a class="tg" target="_blank" rel="noopener">Telegram</a></footer>
+<script>
+document.getElementById('reel').innerHTML=[['khvyli','Довге волосся'],['kolir','Рожеве волосся'],['domiy','Співачка Domiy'],['okuliary','Темні окуляри'],['navushnyky','Навушники'],['usmishka','Червона усмішка']].map(([i,t])=>`<button data-video="${i}" aria-label="${t}, відео зі звуком"><video data-src="../../video/${i}.mp4" poster="../../img/v-${i}.webp" muted loop playsinline preload="none"></video><span>${t}</span></button>`).join('');
+/* супутники: [файл, радіус у частках кола, розмір, кут, оберт, фокус] */
+document.getElementById('sat').innerHTML=[['dotyk',.69,.17,205,90,'50% 25%'],['sonik',.69,.12,20,90,'50% 18%'],['khvyli',.98,.22,335,150,'50% 15%'],['sestry',.98,.17,165,150,'25% 25%'],['para-troiandy',1.31,.26,40,230,'50% 20%'],['dovhe-volossia',1.31,.2,190,230,'70% 15%']].map(([f,d,s,r,t,o])=>`<div class="sat" style="--d:calc(min(70vh,82vw)*${d});--s:calc(min(70vh,82vw)*${s});--r:${r}deg;--t:${t}s;--o:${o}"><button data-big aria-label="Відкрити роботу"><img src="../../img/${f}-s.webp" alt=""></button></div>`).join('');
+</script><script src="../a/base.js?v=1"></script>
+<script>
+const W=[['khvyli','Хвилі'],['domiy-dim','Domiy'],['dotyk','Дотик'],['usmishka-dim','Усмішка'],['para-shkira','Удвох'],['navushnyky-dim','Музика'],['dovhe-volossia','Погляд'],['okuliary-dim','Характер'],['sestry','Сестри'],['para-troiandy','Троянди']];
+const cyl=$('#cyl'),nm=$('#nm'),ring=$('.ring'),lens=$('.lens'),N=W.length;
+cyl.innerHTML=W.map(([f,t])=>`<button data-big><img src="../../img/${f}.webp" alt="${t}: портрет Ангеліни Горбик"></button>`).join('');nm.innerHTML=W.map(w=>`<span>${w[1]}</span>`).join('');
+const B=[...cyl.children],T=[...nm.children];let cur=0;
+const prog=el=>{const r=el.getBoundingClientRect();return Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)))};
+function fr(){const m=innerWidth<760,P=prog(ring)*(N-1),k=Math.floor(P),e=P-k,g=e<.5?8*e**4:1-8*(1-e)**4,to=k+g;cur+=(to-cur)*(CALM?1:.1);const step=m?innerWidth*.74:innerHeight*.56;
+B.forEach((b,i)=>{const d=i-cur,a=Math.abs(d),s=Math.sign(d);b.style.transform=`translate3d(${s*Math.pow(a,.86)*step}px,0,${-Math.min(a,4)*(m?170:260)}px) rotateY(${-s*Math.min(a,1)*38}deg)`;b.style.zIndex=99-Math.round(a*10);b.style.opacity=Math.max(0,1-Math.max(0,a-2.6));b.style.visibility=a>3.7?'hidden':'visible';b.tabIndex=a<.6?0:-1;
+T[i].style.transform=`translateX(calc(-50% + ${d*innerWidth*(m?.9:.42)}px))`;T[i].style.opacity=Math.max(.0,1-a*.72)});
+const l=lens.getBoundingClientRect(),q=Math.min(1,Math.max(0,(innerHeight*.35-l.top)/(l.height-innerHeight)));lens.style.setProperty('--cr',14+q*q*110+'%');lens.style.setProperty('--o',Math.max(0,(q-.55)*2.6));requestAnimationFrame(fr)}fr();
+if(!CALM)addEventListener('pointermove',e=>{const s=$('.bg').style;s.setProperty('--gx',e.clientX/innerWidth*100+'%');s.setProperty('--gy',e.clientY/innerHeight*100+'%')},{passive:true});
+$('.calc').addEventListener('size',e=>{const[w,h]=SZ[e.detail][0].split(' × '),i=$('.fr').style;i.setProperty('--h',h);i.setProperty('--wd',w)});
+</script></body></html>
